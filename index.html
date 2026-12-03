@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Santa Claus</title>
+
+  <!-- iOS PWA Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Santa Claus">
+  <meta name="theme-color" content="#0b0f17">
+  <meta name="format-detection" content="telephone=no">
+
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./santa.jpg">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body data-state="ready">
+  <!-- Ambient iOS Call Poster Background -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb ambient-orb-1"></div>
+    <div class="ambient-orb ambient-orb-2"></div>
+    <div class="ambient-orb ambient-orb-3"></div>
+  </div>
+
+  <!-- Ringtone Audio Element (unlocked synchronously on tap) -->
+  <audio id="ringtone-audio" src="./ringtone.wav" preload="auto" loop playsinline></audio>
+
+  <main class="call-screen" id="call-screen">
+    <!-- Top Contact Identity Section -->
+    <header class="caller-header">
+      <div class="avatar-container" id="avatar-container">
+        <div class="speaking-glow" aria-hidden="true"></div>
+        <div class="calling-ring calling-ring-1" aria-hidden="true"></div>
+        <div class="calling-ring calling-ring-2" aria-hidden="true"></div>
+        <div class="avatar-frame">
+          <img
+            id="santa-avatar"
+            class="avatar-img"
+            src="./santa.jpg"
+            alt="Santa Claus"
+            draggable="false"
+          >
+          <!-- Clean inline fallback shown if santa.jpg is not present yet -->
+          <div class="avatar-fallback" id="avatar-fallback" aria-hidden="true">
+            <svg viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="santaBg" x1="0" y1="0" x2="140" y2="140" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#3a1620"/>
+                  <stop offset="100%" stop-color="#172336"/>
+                </linearGradient>
+                <linearGradient id="hatRed" x1="40" y1="20" x2="105" y2="68" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#e63946"/>
+                  <stop offset="100%" stop-color="#b5172a"/>
+                </linearGradient>
+              </defs>
+              <rect width="140" height="140" fill="url(#santaBg)"/>
+              <!-- Subtle snowflakes -->
+              <circle cx="24" cy="30" r="2" fill="rgba(255,255,255,0.35)"/>
+              <circle cx="116" cy="36" r="2.5" fill="rgba(255,255,255,0.3)"/>
+              <circle cx="28" cy="102" r="1.5" fill="rgba(255,255,255,0.25)"/>
+              <circle cx="112" cy="96" r="2" fill="rgba(255,255,255,0.25)"/>
+              <!-- Shoulders / Red Coat -->
+              <path d="M24 140C26 112 45 98 70 98C95 98 114 112 116 140H24Z" fill="#c1121f"/>
+              <path d="M62 98H78V140H62V98Z" fill="#f8f9fa"/>
+              <!-- Face -->
+              <circle cx="70" cy="68" r="24" fill="#f6d0b1"/>
+              <!-- Rosy cheeks -->
+              <circle cx="57" cy="72" r="4.5" fill="rgba(230,57,70,0.28)"/>
+              <circle cx="83" cy="72" r="4.5" fill="rgba(230,57,70,0.28)"/>
+              <!-- Eyes -->
+              <circle cx="61" cy="64" r="2.5" fill="#1d2430"/>
+              <circle cx="79" cy="64" r="2.5" fill="#1d2430"/>
+              <circle cx="62" cy="63" r="0.8" fill="#ffffff"/>
+              <circle cx="80" cy="63" r="0.8" fill="#ffffff"/>
+              <!-- Fluffy Beard -->
+              <path d="M44 68C44 88 55 107 70 107C85 107 96 88 96 68C91 74 84 77 70 77C56 77 49 74 44 68Z" fill="#f8f9fa"/>
+              <!-- Mustache -->
+              <path d="M70 73C63 70 55 72 52 77C58 79 65 78 70 75C75 78 82 79 88 77C85 72 77 70 70 73Z" fill="#ffffff"/>
+              <!-- Nose -->
+              <circle cx="70" cy="70" r="3.6" fill="#e5987e"/>
+              <!-- Santa Hat -->
+              <path d="M44 52C48 31 66 20 88 26C99 29 107 38 110 49C102 45 97 44 92 48C86 42 60 40 44 52Z" fill="url(#hatRed)"/>
+              <!-- Hat Brim -->
+              <rect x="40" y="45" width="60" height="11" rx="5.5" fill="#f8f9fa"/>
+              <!-- Hat Pom-Pom -->
+              <circle cx="111" cy="51" r="6.5" fill="#ffffff"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <h1 class="caller-name">Santa Claus</h1>
+      <p class="caller-status" id="caller-status" aria-live="polite">North Pole &bull; Mobile</p>
+      <div class="live-badge" id="live-badge" aria-hidden="true">
+        <span class="live-dot"></span>
+        <span class="live-text" id="live-text">Listening</span>
+      </div>
+    </header>
+
+    <!-- Non-intrusive Status Toast -->
+    <div class="toast" id="toast" role="status" aria-live="assertive" hidden></div>
+
+    <!-- Bottom Controls Area -->
+    <section class="controls-region">
+      <!-- Ready State Controls -->
+      <div class="ready-controls" id="ready-controls">
+        <div class="ready-hint">Tap to connect directly to the North Pole</div>
+        <div class="call-action-wrap">
+          <button type="button" class="call-btn call-btn-green" id="btn-call" aria-label="Call Santa">
+            <svg class="phone-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.61 21 3 13.39 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.25 1.01l-2.2 2.2z"/>
+            </svg>
+          </button>
+          <span class="call-action-label">Call Santa</span>
+        </div>
+      </div>
+
+      <!-- In-Call (Calling & Active) Controls -->
+      <div class="incall-controls" id="incall-controls" hidden>
+        <!-- Classic iOS 6-Button Action Grid -->
+        <div class="ios-grid" id="ios-grid">
+          <!-- 1. Mute -->
+          <div class="ios-action">
+            <button type="button" class="ios-circle-btn" id="btn-mute" aria-label="Mute" aria-pressed="false">
+              <svg class="icon-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="2" width="6" height="12" rx="3"/>
+                <path d="M5 10a7 7 0 0014 0"/>
+                <line x1="12" y1="17" x2="12" y2="21"/>
+                <line x1="8" y1="21" x2="16" y2="21"/>
+              </svg>
+              <svg class="icon-mic-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="2" y1="2" x2="22" y2="22"/>
+                <path d="M18.89 13.23A7.12 7.12 0 0019 12v-2"/>
+                <path d="M5 10v2a7 7 0 0012 5"/>
+                <path d="M15 9.34V5a3 3 0 00-5.68-1.33"/>
+                <path d="M9 9v3a3 3 0 005.12 2.12"/>
+                <line x1="12" y1="19" x2="12" y2="22"/>
+                <line x1="8" y1="22" x2="16" y2="22"/>
+              </svg>
+            </button>
+            <span class="ios-label" id="label-mute">mute</span>
+          </div>
+
+          <!-- 2. Keypad -->
+          <div class="ios-action">
+            <button type="button" class="ios-circle-btn" id="btn-keypad" aria-label="Keypad" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <circle cx="6.5" cy="5.5" r="1.75"/>
+                <circle cx="12" cy="5.5" r="1.75"/>
+                <circle cx="17.5" cy="5.5" r="1.75"/>
+                <circle cx="6.5" cy="11" r="1.75"/>
+                <circle cx="12" cy="11" r="1.75"/>
+                <circle cx="17.5" cy="11" r="1.75"/>
+                <circle cx="6.5" cy="16.5" r="1.75"/>
+                <circle cx="12" cy="16.5" r="1.75"/>
+                <circle cx="17.5" cy="16.5" r="1.75"/>
+                <circle cx="12" cy="21" r="1.5"/>
+              </svg>
+            </button>
+            <span class="ios-label">keypad</span>
+          </div>
+
+          <!-- 3. Speaker -->
+          <div class="ios-action">
+            <button type="button" class="ios-circle-btn is-active" id="btn-speaker" aria-label="Speaker" aria-pressed="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"/>
+                <path d="M15.54 8.46a5 5 0 010 7.07"/>
+                <path d="M19.07 4.93a10 10 0 010 14.14"/>
+              </svg>
+            </button>
+            <span class="ios-label">speaker</span>
+          </div>
+
+          <!-- 4. Add Call (Visual iOS button) -->
+          <div class="ios-action">
+            <button type="button" class="ios-circle-btn is-dim" id="btn-add" aria-label="Add Call" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+            </button>
+            <span class="ios-label is-dim-label">add call</span>
+          </div>
+
+          <!-- 5. FaceTime (Visual iOS button) -->
+          <div class="ios-action">
+            <button type="button" class="ios-circle-btn is-dim" id="btn-facetime" aria-label="FaceTime" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2.5" y="6.5" width="13.5" height="11" rx="2.5"/>
+                <path d="M16 10l5.5-3v10L16 14"/>
+              </svg>
+            </button>
+            <span class="ios-label is-dim-label">FaceTime</span>
+          </div>
+
+          <!-- 6. Contacts -->
+          <div class="ios-action">
+            <button type="button" class="ios-circle-btn" id="btn-contacts" aria-label="Contacts" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="8.5" r="3.5"/>
+                <path d="M5.5 19.5a6.5 6.5 0 0113 0"/>
+                <circle cx="12" cy="12" r="9.5"/>
+              </svg>
+            </button>
+            <span class="ios-label">contacts</span>
+          </div>
+        </div>
+
+        <!-- Red End Call Button -->
+        <div class="call-action-wrap end-call-wrap">
+          <button type="button" class="call-btn call-btn-red" id="btn-end" aria-label="End Call">
+            <svg class="phone-icon phone-icon-end" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.61 21 3 13.39 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.25 1.01l-2.2 2.2z"/>
+            </svg>
+          </button>
+          <span class="call-action-label">End</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Optional iOS Keypad Overlay -->
+  <div class="sheet-overlay" id="keypad-overlay" hidden>
+    <div class="keypad-panel">
+      <div class="keypad-display" id="keypad-display">&nbsp;</div>
+      <div class="keypad-grid" id="keypad-grid">
+        <button type="button" class="kp-key" data-digit="1"><span class="kp-num">1</span><span class="kp-sub">&nbsp;</span></button>
+        <button type="button" class="kp-key" data-digit="2"><span class="kp-num">2</span><span class="kp-sub">ABC</span></button>
+        <button type="button" class="kp-key" data-digit="3"><span class="kp-num">3</span><span class="kp-sub">DEF</span></button>
+        <button type="button" class="kp-key" data-digit="4"><span class="kp-num">4</span><span class="kp-sub">GHI</span></button>
+        <button type="button" class="kp-key" data-digit="5"><span class="kp-num">5</span><span class="kp-sub">JKL</span></button>
+        <button type="button" class="kp-key" data-digit="6"><span class="kp-num">6</span><span class="kp-sub">MNO</span></button>
+        <button type="button" class="kp-key" data-digit="7"><span class="kp-num">7</span><span class="kp-sub">PQRS</span></button>
+        <button type="button" class="kp-key" data-digit="8"><span class="kp-num">8</span><span class="kp-sub">TUV</span></button>
+        <button type="button" class="kp-key" data-digit="9"><span class="kp-num">9</span><span class="kp-sub">WXYZ</span></button>
+        <button type="button" class="kp-key" data-digit="*"><span class="kp-num">*</span><span class="kp-sub">&nbsp;</span></button>
+        <button type="button" class="kp-key" data-digit="0"><span class="kp-num">0</span><span class="kp-sub">+</span></button>
+        <button type="button" class="kp-key" data-digit="#"><span class="kp-num">#</span><span class="kp-sub">&nbsp;</span></button>
+      </div>
+      <div class="keypad-footer">
+        <button type="button" class="call-btn call-btn-red keypad-end-btn" id="btn-end-from-keypad" aria-label="End Call">
+          <svg class="phone-icon phone-icon-end" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.61 21 3 13.39 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.25 1.01l-2.2 2.2z"/>
+          </svg>
+        </button>
+        <button type="button" class="keypad-hide-btn" id="btn-hide-keypad">Hide</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Optional iOS Contact Card Overlay -->
+  <div class="sheet-overlay" id="contacts-overlay" hidden>
+    <div class="contact-card">
+      <div class="contact-card-header">
+        <span class="contact-card-title">Contact Info</span>
+        <button type="button" class="contact-done-btn" id="btn-close-contacts">Done</button>
+      </div>
+      <div class="contact-card-body">
+        <div class="contact-row">
+          <span class="contact-row-label">mobile</span>
+          <span class="contact-row-value">+1 (907) 555-HOHO</span>
+        </div>
+        <div class="contact-row">
+          <span class="contact-row-label">home</span>
+          <span class="contact-row-value">1 Candy Cane Lane, North Pole</span>
+        </div>
+        <div class="contact-row">
+          <span class="contact-row-label">company</span>
+          <span class="contact-row-value">Santa's Workshop &amp; Sleigh Logistics</span>
+        </div>
+        <div class="contact-row">
+          <span class="contact-row-label">notes</span>
+          <span class="contact-row-value">Direct North Pole hotline. Milk &amp; cookies appreciated.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>

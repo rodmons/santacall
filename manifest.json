@@ -1,0 +1,19 @@
+{
+  "name": "Call Santa",
+  "short_name": "Santa",
+  "description": "Realistic iOS phone call experience with Santa Claus at the North Pole.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0f17",
+  "theme_color": "#0b0f17",
+  "icons": [
+    {
+      "src": "./santa.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}

@@ -1,0 +1,756 @@
+/* ==========================================================================
+   Call Santa — iOS Native Dark Call Interface (Mobile-First PWA)
+   ========================================================================== */
+
+:root {
+  --bg-base: #0b0f17;
+  --text-primary: #ffffff;
+  --text-secondary: rgba(255, 255, 255, 0.68);
+  --text-tertiary: rgba(255, 255, 255, 0.45);
+
+  --ios-green: #30d158;
+  --ios-green-active: #28b84c;
+  --ios-red: #ff3b30;
+  --ios-red-active: #d92d23;
+
+  --glass-bg: rgba(255, 255, 255, 0.14);
+  --glass-bg-press: rgba(255, 255, 255, 0.26);
+  --glass-border: rgba(255, 255, 255, 0.12);
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background-color: var(--bg-base);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* ==========================================================================
+   Ambient Contact-Poster Backdrop
+   ========================================================================== */
+
+.ambient-bg {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: 0;
+  background: radial-gradient(circle at 50% 18%, #2a1824 0%, #111827 52%, #070a10 100%);
+}
+
+.ambient-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(72px);
+  opacity: 0.45;
+  transform: translate3d(0, 0, 0);
+  pointer-events: none;
+}
+
+.ambient-orb-1 {
+  width: 340px;
+  height: 340px;
+  top: -70px;
+  left: 50%;
+  margin-left: -170px;
+  background: radial-gradient(circle, rgba(214, 48, 63, 0.48), rgba(214, 48, 63, 0) 70%);
+}
+
+.ambient-orb-2 {
+  width: 300px;
+  height: 300px;
+  bottom: 12%;
+  left: -90px;
+  background: radial-gradient(circle, rgba(45, 92, 168, 0.38), rgba(45, 92, 168, 0) 70%);
+}
+
+.ambient-orb-3 {
+  width: 280px;
+  height: 280px;
+  bottom: -40px;
+  right: -80px;
+  background: radial-gradient(circle, rgba(190, 120, 62, 0.25), rgba(190, 120, 62, 0) 70%);
+}
+
+/* ==========================================================================
+   Main Call Screen Layout
+   ========================================================================== */
+
+.call-screen {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 430px;
+  height: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: calc(var(--safe-top) + 46px);
+  padding-bottom: calc(var(--safe-bottom) + 34px);
+  padding-left: calc(var(--safe-left) + 24px);
+  padding-right: calc(var(--safe-right) + 24px);
+}
+
+/* ==========================================================================
+   Caller Identity & Avatar
+   ========================================================================== */
+
+.caller-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  width: 100%;
+}
+
+.avatar-container {
+  position: relative;
+  width: 140px;
+  height: 140px;
+  margin-bottom: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.avatar-frame {
+  position: relative;
+  z-index: 3;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #1b2435;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.45),
+    0 0 0 1px rgba(255, 255, 255, 0.08);
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+.avatar-img.is-hidden {
+  display: none;
+}
+
+.avatar-fallback {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.avatar-fallback svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Speaking Glow Ring */
+.speaking-glow {
+  position: absolute;
+  inset: -12px;
+  border-radius: 50%;
+  z-index: 1;
+  opacity: 0;
+  transform: scale(0.92);
+  background: radial-gradient(
+    circle,
+    rgba(255, 214, 153, 0.34) 45%,
+    rgba(255, 92, 92, 0.32) 68%,
+    rgba(255, 92, 92, 0) 100%
+  );
+  box-shadow:
+    0 0 28px rgba(255, 198, 128, 0.42),
+    0 0 54px rgba(235, 77, 75, 0.3);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  pointer-events: none;
+}
+
+.avatar-container.is-speaking .speaking-glow {
+  opacity: 1;
+  animation: santaGlowPulse 1.35s ease-in-out infinite;
+}
+
+.avatar-container.is-speaking .avatar-frame {
+  border-color: rgba(255, 224, 178, 0.72);
+  box-shadow:
+    0 0 0 3px rgba(255, 214, 153, 0.24),
+    0 18px 42px rgba(0, 0, 0, 0.48);
+}
+
+@keyframes santaGlowPulse {
+  0%, 100% {
+    transform: scale(0.96);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+}
+
+/* Subtle Outgoing Call Ripple Rings */
+.calling-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.32);
+  z-index: 2;
+  opacity: 0;
+  pointer-events: none;
+}
+
+body[data-state="calling"] .calling-ring-1 {
+  animation: callingRipple 2.2s cubic-bezier(0.22, 0.61, 0.36, 1) infinite;
+}
+
+body[data-state="calling"] .calling-ring-2 {
+  animation: callingRipple 2.2s cubic-bezier(0.22, 0.61, 0.36, 1) 1.1s infinite;
+}
+
+@keyframes callingRipple {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(1.52);
+    opacity: 0;
+  }
+}
+
+.caller-name {
+  margin: 0;
+  font-size: 34px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: var(--text-primary);
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+}
+
+.caller-status {
+  margin: 8px 0 0;
+  font-size: 18px;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+  min-height: 24px;
+}
+
+body[data-state="calling"] .caller-status {
+  animation: statusPulse 1.5s ease-in-out infinite;
+}
+
+@keyframes statusPulse {
+  0%, 100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.live-badge {
+  margin-top: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.86);
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  pointer-events: none;
+}
+
+body[data-state="active"] .live-badge {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ios-green);
+  box-shadow: 0 0 8px rgba(48, 209, 88, 0.7);
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.live-badge.is-speaking .live-dot {
+  background: #ffd180;
+  box-shadow: 0 0 10px rgba(255, 209, 128, 0.85);
+}
+
+.live-badge.is-muted .live-dot {
+  background: var(--ios-red);
+  box-shadow: 0 0 8px rgba(255, 59, 48, 0.75);
+}
+
+/* ==========================================================================
+   Toast Banner
+   ========================================================================== */
+
+.toast {
+  width: 100%;
+  max-width: 340px;
+  padding: 11px 16px;
+  border-radius: 14px;
+  background: rgba(28, 34, 48, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  color: rgba(255, 255, 255, 0.94);
+  font-size: 14px;
+  line-height: 1.35;
+  text-align: center;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+/* ==========================================================================
+   Controls Region
+   ========================================================================== */
+
+.controls-region {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Ready State */
+.ready-controls {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  padding-bottom: 10px;
+}
+
+.ready-hint {
+  font-size: 14px;
+  color: var(--text-tertiary);
+  letter-spacing: 0.01em;
+  text-align: center;
+}
+
+.call-action-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.call-btn {
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  border: none;
+  outline: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  cursor: pointer;
+  transition: transform 0.14s ease, background-color 0.14s ease, box-shadow 0.2s ease;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.call-btn:active {
+  transform: scale(0.92);
+}
+
+.call-btn-green {
+  background-color: var(--ios-green);
+  box-shadow: 0 10px 30px rgba(48, 209, 88, 0.36);
+}
+
+.call-btn-green:active {
+  background-color: var(--ios-green-active);
+}
+
+.call-btn-red {
+  background-color: var(--ios-red);
+  box-shadow: 0 10px 28px rgba(255, 59, 48, 0.36);
+}
+
+.call-btn-red:active {
+  background-color: var(--ios-red-active);
+}
+
+.phone-icon {
+  width: 34px;
+  height: 34px;
+}
+
+.phone-icon-end {
+  transform: rotate(135deg);
+}
+
+.call-action-label {
+  font-size: 15px;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.9);
+  letter-spacing: 0.01em;
+}
+
+/* ==========================================================================
+   In-Call 6-Button iOS Grid
+   ========================================================================== */
+
+.incall-controls {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 34px;
+}
+
+.ios-grid {
+  width: 100%;
+  max-width: 306px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  row-gap: 22px;
+  column-gap: 20px;
+  justify-items: center;
+  transition: opacity 0.25s ease;
+}
+
+body[data-state="calling"] .ios-grid {
+  opacity: 0.42;
+}
+
+.ios-action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.ios-circle-btn {
+  width: 74px;
+  height: 74px;
+  border-radius: 50%;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(28px);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: background-color 0.16s ease, color 0.16s ease, transform 0.12s ease, border-color 0.16s ease;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.ios-circle-btn svg {
+  width: 30px;
+  height: 30px;
+}
+
+.ios-circle-btn:not(:disabled):active {
+  transform: scale(0.92);
+  background: var(--glass-bg-press);
+}
+
+.ios-circle-btn.is-active {
+  background: #ffffff;
+  color: #111622;
+  border-color: #ffffff;
+}
+
+.ios-circle-btn.is-active:active {
+  background: rgba(255, 255, 255, 0.82);
+}
+
+.ios-circle-btn.is-dim,
+.ios-circle-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.ios-label {
+  font-size: 13px;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.9);
+  letter-spacing: 0.01em;
+}
+
+.is-dim-label {
+  opacity: 0.48;
+}
+
+/* Mute Icon Swap */
+#btn-mute .icon-mic-off {
+  display: none;
+}
+
+#btn-mute.is-active .icon-mic {
+  display: none;
+}
+
+#btn-mute.is-active .icon-mic-off {
+  display: block;
+}
+
+/* ==========================================================================
+   Keypad & Contacts Overlays (Authentic iOS Glass Sheets)
+   ========================================================================== */
+
+.sheet-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: rgba(8, 12, 20, 0.78);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  padding: calc(var(--safe-top) + 20px) 24px calc(var(--safe-bottom) + 30px);
+}
+
+.keypad-panel {
+  width: 100%;
+  max-width: 320px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.keypad-display {
+  width: 100%;
+  min-height: 44px;
+  margin-bottom: 18px;
+  text-align: center;
+  font-size: 32px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  color: #ffffff;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.keypad-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px 22px;
+  justify-items: center;
+  margin-bottom: 28px;
+}
+
+.kp-key {
+  width: 74px;
+  height: 74px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.1s ease, transform 0.1s ease;
+  padding: 0;
+}
+
+.kp-key:active {
+  background: rgba(255, 255, 255, 0.34);
+  transform: scale(0.94);
+}
+
+.kp-num {
+  font-size: 30px;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.kp-sub {
+  margin-top: 2px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.keypad-footer {
+  width: 100%;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.keypad-hide-btn {
+  position: absolute;
+  right: 12px;
+  background: none;
+  border: none;
+  color: #ffffff;
+  font-size: 17px;
+  font-weight: 500;
+  padding: 10px 12px;
+  cursor: pointer;
+}
+
+/* Contact Card */
+.contact-card {
+  width: 100%;
+  max-width: 390px;
+  border-radius: 22px;
+  background: rgba(28, 32, 42, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+.contact-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.contact-card-title {
+  font-size: 17px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.contact-done-btn {
+  background: none;
+  border: none;
+  color: #0a84ff;
+  font-size: 16px;
+  font-weight: 600;
+  padding: 4px 2px;
+  cursor: pointer;
+}
+
+.contact-card-body {
+  padding: 6px 20px 16px;
+}
+
+.contact-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.contact-row:last-child {
+  border-bottom: none;
+}
+
+.contact-row-label {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.contact-row-value {
+  font-size: 15px;
+  color: #ffffff;
+  line-height: 1.35;
+}
+
+/* ==========================================================================
+   Compact Viewport Adjustments (e.g., iPhone SE)
+   ========================================================================== */
+
+@media (max-height: 700px) {
+  .call-screen {
+    padding-top: calc(var(--safe-top) + 24px);
+    padding-bottom: calc(var(--safe-bottom) + 22px);
+  }
+
+  .avatar-container {
+    margin-bottom: 14px;
+  }
+
+  .caller-name {
+    font-size: 29px;
+  }
+
+  .caller-status {
+    font-size: 16px;
+  }
+
+  .incall-controls {
+    gap: 22px;
+  }
+
+  .ios-grid {
+    row-gap: 14px;
+    column-gap: 16px;
+  }
+
+  .ios-circle-btn {
+    width: 66px;
+    height: 66px;
+  }
+
+  .call-btn {
+    width: 70px;
+    height: 70px;
+  }
+}
